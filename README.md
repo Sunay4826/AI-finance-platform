@@ -1,6 +1,18 @@
 # AI Finance Platform
 
+[![CI](https://github.com/Sunay4826/AI-finance-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Sunay4826/AI-finance-platform/actions/workflows/ci.yml)
+
 A Next.js app with Clerk auth, Prisma + Postgres, and Tailwind. Track transactions, budgets, and get AI insights.
+
+## Features
+
+- Multiple accounts, income/expense tracking, category charts and a dashboard with savings rate
+- **AI receipt scanner** (Google Gemini) that fills in amount, date, merchant and category
+- **Ask about your money:** chat box that answers questions like "Where did most of my money go this month?" from your own data (falls back to a computed summary without an API key)
+- **AI suggestions** per account (Gemini) with concrete steps and reminders
+- Recurring transactions, monthly budget with email alerts and monthly reports (Inngest + Resend)
+- **Export transactions to CSV** (spreadsheet-formula safe)
+- Clerk authentication and Arcjet rate limiting; unit-tested insight helpers and CI
 
 ## Quick start
 
@@ -36,7 +48,8 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/onboarding
 NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/onboarding
 
-OPENAI_API_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=          # optional, defaults to gemini-2.0-flash
 
 RESEND_API_KEY=
 
@@ -64,6 +77,7 @@ ARCJET_KEY=
 
 ## Useful commands
 
+- Test: `npm test`
 - Build: `npm run build`
 - Start: `npm start`
 - Lint: `npm run lint`
@@ -72,4 +86,4 @@ ARCJET_KEY=
 ## Notes
 
 - Clerk URLs are already set to in-app routes: `/sign-in`, `/sign-up`
-- Optional: `RESEND_API_KEY` for emails, `ARCJET_KEY` for rate limiting, `OPENAI_API_KEY` for AI features
+- Optional: `RESEND_API_KEY` for emails, `ARCJET_KEY` for rate limiting, `GEMINI_API_KEY` for AI features (receipt scanner, suggestions, chat)

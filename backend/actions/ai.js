@@ -3,11 +3,7 @@
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { checkUser } from "@/lib/checkUser";
-import OpenAI from "openai";
-
-const openai = process.env.OPENAI_API_KEY ? new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-}) : null;
+import { generateText, isGeminiConfigured } from "@/lib/gemini";
 
 function serializeDecimal(obj) {
   const serialized = { ...obj };
@@ -25,9 +21,9 @@ export async function getAISuggestions(accountId) {
     const { userId } = await auth();
     if (!userId) throw new Error("Unauthorized");
 
-    if (!openai) {
+    if (!isGeminiConfigured()) {
       throw new Error(
-        "AI suggestions are disabled. Add OPENAI_API_KEY to your environment."
+        "AI suggestions are disabled. Add GEMINI_API_KEY to your environment."
       );
     }
 
@@ -81,18 +77,7 @@ budget = ${JSON.stringify(safeBudget)}
 transactions = ${JSON.stringify(safeTxns)}
 `; 
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-    });
-    
-    const content = completion.choices?.[0]?.message?.content;
+    const content = await generateText({ prompt, json: true, temperature: 0.7 });
     if (!content) throw new Error("AI returned empty response");
 
     const text = content.replace(/```(?:json)?\n?|```/g, "").trim();

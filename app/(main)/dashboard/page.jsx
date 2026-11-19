@@ -11,6 +11,8 @@ import {
   Landmark,
 } from "lucide-react";
 import { DashboardOverview } from "./_components/transaction-overview";
+import { FinanceChat } from "@/components/finance-chat";
+import { ExportCsvButton } from "@/components/export-csv-button";
 
 export default async function DashboardPage() {
   const { accounts, transactions, budgetData } = await getDashboardBootstrap();
@@ -102,6 +104,13 @@ export default async function DashboardPage() {
         initialBudget={budgetData?.budget}
         currentExpenses={budgetData?.currentExpenses || 0}
       />
+
+      {/* AI assistant */}
+      <FinanceChat />
+
+      <div className="flex justify-end">
+        <ExportCsvButton transactions={transactions || []} />
+      </div>
 
       {/* Dashboard Overview */}
       <DashboardOverview
