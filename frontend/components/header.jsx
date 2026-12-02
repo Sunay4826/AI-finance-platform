@@ -75,8 +75,8 @@ const Header = () => {
             <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               How it Works
             </a>
-            <a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Pricing
+            <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Features
             </a>
           </div>
           <div className="flex items-center gap-2">
@@ -124,8 +124,8 @@ const Header = () => {
               <a href="#how-it-works" className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                 How it Works
               </a>
-              <a href="#pricing" className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                Pricing
+              <a href="#features" className="text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                Features
               </a>
             </>
           )}
