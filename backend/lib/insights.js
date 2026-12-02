@@ -7,6 +7,10 @@ const toNumber = (value) => {
 
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
+// YYYY-MM-DD from local date parts (toISOString would shift the day in timezones ahead of UTC, e.g. IST).
+const ymd = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 const monthKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
@@ -55,7 +59,7 @@ export function summarizeTransactions(transactions = [], { now = new Date() } = 
         amount: round2(toNumber(expenses[0].amount)),
         category: expenses[0].category,
         description: expenses[0].description || "",
-        date: expenses[0]._date.toISOString().slice(0, 10),
+        date: ymd(expenses[0]._date),
       }
     : null;
 
@@ -129,7 +133,7 @@ export function buildTransactionsCsv(transactions = []) {
   const rows = (transactions || []).map((t) => {
     const date = new Date(t.date);
     return [
-      Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10),
+      Number.isNaN(date.getTime()) ? "" : ymd(date),
       t.type,
       t.category,
       t.description || "",
@@ -225,8 +229,8 @@ export function detectRecurring(transactions = [], { now = new Date() } = {}) {
       cadence: cadence.name,
       monthlyCost: round2(typical * cadence.perMonth),
       count: list.length,
-      lastDate: last._date.toISOString().slice(0, 10),
-      nextDate: next.toISOString().slice(0, 10),
+      lastDate: ymd(last._date),
+      nextDate: ymd(next),
       daysUntilNext: Math.round((next - now) / DAY),
     });
   }
