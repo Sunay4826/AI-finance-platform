@@ -139,3 +139,138 @@ export function buildTransactionsCsv(transactions = []) {
   });
   return [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
 }
+
+// ---------------------------------------------------------------------------
+// Recurring charge detection (subscriptions & bills), in the spirit of
+// Rocket Money / Monarch: same merchant, similar amount, regular cadence.
+// ---------------------------------------------------------------------------
+
+const DAY = 24 * 60 * 60 * 1000;
+
+const CADENCES = [
+  { name: "WEEKLY", days: 7, tolerance: 2, perMonth: 52 / 12 },
+  { name: "MONTHLY", days: 30.4, tolerance: 4, perMonth: 1 },
+  { name: "QUARTERLY", days: 91, tolerance: 8, perMonth: 1 / 3 },
+  { name: "YEARLY", days: 365, tolerance: 15, perMonth: 1 / 12 },
+];
+
+const INTERVAL_TO_CADENCE = { DAILY: null, WEEKLY: "WEEKLY", MONTHLY: "MONTHLY", YEARLY: "YEARLY" };
+
+/** Lower-case a description and strip numbers/punctuation so "Netflix #123" and "NETFLIX" match. */
+export function merchantKey(t) {
+  const raw = (t.description || "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+  return raw || `category:${t.category || "other"}`;
+}
+
+const median = (values) => {
+  const s = [...values].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+
+/**
+ * Find recurring expenses. A group counts when it is flagged isRecurring, or when it has
+ * at least 3 charges whose gaps match a cadence and whose amounts stay within 8% of the median.
+ * Returns items sorted by monthly cost, plus the total monthly cost.
+ */
+export function detectRecurring(transactions = [], { now = new Date() } = {}) {
+  const groups = new Map();
+  for (const t of transactions || []) {
+    if (t.type !== "EXPENSE") continue;
+    const d = new Date(t.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const key = merchantKey(t);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ ...t, _date: d, _amount: toNumber(t.amount) });
+  }
+
+  const items = [];
+  for (const [key, list] of groups) {
+    list.sort((a, b) => a._date - b._date);
+    const last = list[list.length - 1];
+    const amounts = list.map((t) => t._amount);
+    const typical = median(amounts);
+    const flagged = list.find((t) => t.isRecurring && INTERVAL_TO_CADENCE[t.recurringInterval]);
+
+    let cadence = null;
+    if (flagged) {
+      cadence = CADENCES.find((c) => c.name === INTERVAL_TO_CADENCE[flagged.recurringInterval]);
+    } else if (list.length >= 3) {
+      const gaps = list.slice(1).map((t, i) => (t._date - list[i]._date) / DAY);
+      const gap = median(gaps);
+      const steady = amounts.every((a) => typical > 0 && Math.abs(a - typical) / typical <= 0.08);
+      const match = CADENCES.find((c) => Math.abs(gap - c.days) <= c.tolerance);
+      const regular = match && gaps.every((g) => Math.abs(g - match.days) <= match.tolerance * 2);
+      if (steady && regular) cadence = match;
+    }
+    if (!cadence) continue;
+
+    // Skip things that stopped: no charge for 2+ cycles.
+    const sinceLast = (now - last._date) / DAY;
+    if (sinceLast > cadence.days * 2 + cadence.tolerance) continue;
+
+    let next = new Date(last._date.getTime() + cadence.days * DAY);
+    if (flagged?.nextRecurringDate) {
+      const n = new Date(flagged.nextRecurringDate);
+      if (!Number.isNaN(n.getTime())) next = n;
+    }
+
+    items.push({
+      key,
+      name: key.startsWith("category:") ? titleCase(key.slice(9).replace(/-/g, " ")) : titleCase(key),
+      category: last.category,
+      amount: round2(typical),
+      cadence: cadence.name,
+      monthlyCost: round2(typical * cadence.perMonth),
+      count: list.length,
+      lastDate: last._date.toISOString().slice(0, 10),
+      nextDate: next.toISOString().slice(0, 10),
+      daysUntilNext: Math.round((next - now) / DAY),
+    });
+  }
+
+  items.sort((a, b) => b.monthlyCost - a.monthlyCost);
+  return {
+    items,
+    monthlyTotal: round2(items.reduce((s, i) => s + i.monthlyCost, 0)),
+    yearlyTotal: round2(items.reduce((s, i) => s + i.monthlyCost * 12, 0)),
+  };
+}
+
+/**
+ * Category spend this month vs the same days of last month (fair comparison mid-month).
+ * Returns categories sorted by the size of the change.
+ */
+export function compareCategories(transactions = [], { now = new Date() } = {}) {
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  const prevCut = new Date(prevStart.getFullYear(), prevStart.getMonth(), Math.min(now.getDate(), prevDays), 23, 59, 59);
+
+  const cur = {};
+  const prev = {};
+  for (const t of transactions || []) {
+    if (t.type !== "EXPENSE") continue;
+    const d = new Date(t.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const c = t.category || "other-expense";
+    if (d >= start && d <= now) cur[c] = (cur[c] || 0) + toNumber(t.amount);
+    else if (d >= prevStart && d <= prevCut) prev[c] = (prev[c] || 0) + toNumber(t.amount);
+  }
+
+  return [...new Set([...Object.keys(cur), ...Object.keys(prev)])]
+    .map((category) => {
+      const current = round2(cur[category] || 0);
+      const previous = round2(prev[category] || 0);
+      return {
+        category,
+        current,
+        previous,
+        change: round2(current - previous),
+        changePct: previous > 0 ? round2(((current - previous) / previous) * 100) : null,
+      };
+    })
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+}

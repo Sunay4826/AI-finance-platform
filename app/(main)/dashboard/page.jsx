@@ -3,13 +3,9 @@ import { AccountCard } from "./_components/account-card";
 import { CreateAccountDrawer } from "@/components/create-account-drawer";
 import { BudgetProgress } from "./_components/budget-progress";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Plus,
-  Wallet,
-  TrendingUp,
-  TrendingDown,
-  Landmark,
-} from "lucide-react";
+import { Plus } from "lucide-react";
+import { compareCategories, detectRecurring, summarizeTransactions } from "@/lib/insights";
+import { CashFlowCard, CategoryMoversCard, StatTiles, SubscriptionsCard } from "./_components/insights-panel";
 import { DashboardOverview } from "./_components/transaction-overview";
 import { FinanceChat } from "@/components/finance-chat";
 import { ExportCsvButton } from "@/components/export-csv-button";
@@ -22,81 +18,24 @@ export default async function DashboardPage() {
     0
   );
 
-  const now = new Date();
-  const thisMonthTransactions = (transactions || []).filter((transaction) => {
-    const date = new Date(transaction.date);
-    return (
-      date.getMonth() === now.getMonth() &&
-      date.getFullYear() === now.getFullYear()
-    );
-  });
-
-  const monthlyIncome = thisMonthTransactions
-    .filter((transaction) => transaction.type === "INCOME")
-    .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
-
-  const monthlyExpense = thisMonthTransactions
-    .filter((transaction) => transaction.type === "EXPENSE")
-    .reduce((sum, transaction) => sum + Number(transaction.amount || 0), 0);
-
-  const savingsRate =
-    monthlyIncome > 0
-      ? (((monthlyIncome - monthlyExpense) / monthlyIncome) * 100).toFixed(1)
-      : null;
+  const summary = summarizeTransactions(transactions || []);
+  const recurring = detectRecurring(transactions || []);
+  const movers = compareCategories(transactions || []);
 
   return (
     <div className="space-y-6 md:space-y-8">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card className="dashboard-card">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500 dark:text-slate-400">Total Balance</p>
-              <Wallet className="h-4 w-4 text-teal-700 dark:text-teal-400" />
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100">
-              ₹{totalBalance.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
-            </p>
-          </CardContent>
-        </Card>
+      <StatTiles
+        totalBalance={totalBalance}
+        income={summary.income}
+        expense={summary.expense}
+        savingsRate={summary.savingsRate}
+        expenseChange={summary.expenseChangeVsLastMonth}
+        accountsCount={accounts?.length || 0}
+      />
 
-        <Card className="dashboard-card">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500 dark:text-slate-400">Income (This Month)</p>
-              <TrendingUp className="h-4 w-4 text-teal-700 dark:text-teal-400" />
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100">
-              ₹{monthlyIncome.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="dashboard-card">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500 dark:text-slate-400">Expense (This Month)</p>
-              <TrendingDown className="h-4 w-4 text-red-600" />
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100">
-              ₹{monthlyExpense.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="dashboard-card">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-500 dark:text-slate-400">Accounts</p>
-              <Landmark className="h-4 w-4 text-teal-700 dark:text-teal-400" />
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100">
-              {accounts?.length || 0}
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {savingsRate !== null ? `${savingsRate}% savings rate` : "Add transactions to track savings"}
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 md:gap-5 lg:grid-cols-3">
+        <CashFlowCard trend={summary.trend} />
+        <SubscriptionsCard recurring={recurring} />
       </div>
 
       {/* Budget Progress */}
@@ -105,8 +44,13 @@ export default async function DashboardPage() {
         currentExpenses={budgetData?.currentExpenses || 0}
       />
 
-      {/* AI assistant */}
-      <FinanceChat />
+      <div className="grid gap-4 md:gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          {/* AI assistant */}
+          <FinanceChat />
+        </div>
+        <CategoryMoversCard rows={movers} />
+      </div>
 
       <div className="flex justify-end">
         <ExportCsvButton transactions={transactions || []} />

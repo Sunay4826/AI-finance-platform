@@ -1,111 +1,60 @@
-import {
-  BarChart3,
-  Receipt,
-  PieChart,
-  CreditCard,
-  Globe,
-  Zap,
-} from "lucide-react";
+import { Bot, Receipt, Repeat, LineChart, BellRing, FileDown, Upload, Sparkles, Wallet } from "lucide-react";
 
-// Stats Data
-export const statsData = [
-  {
-    value: "50K+",
-    label: "Active Users",
-  },
-  {
-    value: "$2B+",
-    label: "Transactions Tracked",
-  },
-  {
-    value: "99.9%",
-    label: "Uptime",
-  },
-  {
-    value: "4.9/5",
-    label: "User Rating",
-  },
-];
-
-// Features Data
+// Bento features. `span` controls the grid width on large screens.
 export const featuresData = [
   {
-    icon: <BarChart3 className="h-8 w-8 text-blue-600" />,
-    title: "Advanced Analytics",
-    description:
-      "Get detailed insights into your spending patterns with AI-powered analytics",
+    icon: <Receipt className="h-5 w-5" />,
+    title: "AI receipt scanner",
+    description: "Snap a receipt and Gemini fills in the amount, date, merchant and category for you.",
+    span: "lg:col-span-2",
   },
   {
-    icon: <Receipt className="h-8 w-8 text-blue-600" />,
-    title: "Smart Receipt Scanner",
-    description:
-      "Extract data automatically from receipts using advanced AI technology",
+    icon: <Repeat className="h-5 w-5" />,
+    title: "Subscription finder",
+    description: "Spots repeating charges like Netflix or your gym, shows the yearly cost and the next due date.",
   },
   {
-    icon: <PieChart className="h-8 w-8 text-blue-600" />,
-    title: "Budget Planning",
-    description: "Create and manage budgets with intelligent recommendations",
+    icon: <LineChart className="h-5 w-5" />,
+    title: "Cash flow",
+    description: "Six months of income vs spending with your net savings, at a glance.",
   },
   {
-    icon: <CreditCard className="h-8 w-8 text-blue-600" />,
-    title: "Multi-Account Support",
-    description: "Manage multiple accounts and credit cards in one place",
+    icon: <Bot className="h-5 w-5" />,
+    title: "Ask your money",
+    description: "“How much did I spend on food this month?” Get answers from your own transactions.",
+    span: "lg:col-span-2",
   },
   {
-    icon: <Globe className="h-8 w-8 text-blue-600" />,
-    title: "Multi-Currency",
-    description: "Support for multiple currencies with real-time conversion",
+    icon: <BellRing className="h-5 w-5" />,
+    title: "Budget alerts",
+    description: "Set a monthly budget and get an email before you go over it.",
   },
   {
-    icon: <Zap className="h-8 w-8 text-blue-600" />,
-    title: "Automated Insights",
-    description: "Get automated financial insights and recommendations",
+    icon: <FileDown className="h-5 w-5" />,
+    title: "Your data, exportable",
+    description: "Download every transaction as CSV whenever you want.",
+  },
+  {
+    icon: <Wallet className="h-5 w-5" />,
+    title: "All accounts together",
+    description: "Current and savings accounts with recurring income and bills handled automatically.",
   },
 ];
 
-// How It Works Data
 export const howItWorksData = [
   {
-    icon: <CreditCard className="h-8 w-8 text-blue-600" />,
-    title: "1. Create Your Account",
-    description:
-      "Get started in minutes with our simple and secure sign-up process",
+    icon: <Wallet className="h-6 w-6 text-teal-700 dark:text-teal-300" />,
+    title: "1. Add your accounts",
+    description: "Create your current and savings accounts with their balances in under a minute.",
   },
   {
-    icon: <BarChart3 className="h-8 w-8 text-blue-600" />,
-    title: "2. Track Your Spending",
-    description:
-      "Automatically categorize and track your transactions in real-time",
+    icon: <Upload className="h-6 w-6 text-teal-700 dark:text-teal-300" />,
+    title: "2. Log or scan spending",
+    description: "Type a transaction or scan a receipt. Recurring ones repeat on their own.",
   },
   {
-    icon: <PieChart className="h-8 w-8 text-blue-600" />,
-    title: "3. Get Insights",
-    description:
-      "Receive AI-powered insights and recommendations to optimize your finances",
-  },
-];
-
-// Testimonials Data
-export const testimonialsData = [
-  {
-    name: "Sarah Johnson",
-    role: "Small Business Owner",
-    image: "https://randomuser.me/api/portraits/women/75.jpg",
-    quote:
-      "Welth has transformed how I manage my business finances. The AI insights have helped me identify cost-saving opportunities I never knew existed.",
-  },
-  {
-    name: "Michael Chen",
-    role: "Freelancer",
-    image: "https://randomuser.me/api/portraits/men/75.jpg",
-    quote:
-      "The receipt scanning feature saves me hours each month. Now I can focus on my work instead of manual data entry and expense tracking.",
-  },
-  {
-    name: "Emily Rodriguez",
-    role: "Financial Advisor",
-    image: "https://randomuser.me/api/portraits/women/74.jpg",
-    quote:
-      "I recommend Welth to all my clients. The multi-currency support and detailed analytics make it perfect for international investors.",
+    icon: <Sparkles className="h-6 w-6 text-teal-700 dark:text-teal-300" />,
+    title: "3. Get insights",
+    description: "See cash flow, subscriptions and category changes, and ask the AI anything.",
   },
 ];

@@ -11,6 +11,9 @@ A Next.js app with Clerk auth, Prisma + Postgres, and Tailwind. Track transactio
 - **Ask about your money:** chat box that answers questions like "Where did most of my money go this month?" from your own data (falls back to a computed summary without an API key)
 - **AI suggestions** per account (Gemini) with concrete steps and reminders
 - Recurring transactions, monthly budget with email alerts and monthly reports (Inngest + Resend)
+- **Subscriptions & bills finder:** spots repeating charges (same merchant, steady amount, weekly/monthly/quarterly/yearly cadence), shows the monthly and yearly cost and the next due date
+- **Cash flow chart:** six months of income vs spending with net savings
+- **Spending movers:** category changes vs the same days of last month
 - **Export transactions to CSV** (spreadsheet-formula safe)
 - Clerk authentication and Arcjet rate limiting; unit-tested insight helpers and CI
 
